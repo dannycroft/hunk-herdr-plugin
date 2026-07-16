@@ -1,0 +1,40 @@
+#!/bin/sh
+# Launcher for the hunk.diff Herdr plugin.
+#
+# Resolution order:
+#   1. A prebuilt binary for this platform in bin/ (shipped on the `dist`
+#      install ref, so end users need no toolchain).
+#   2. A locally built binary in zig-out/bin (developer `zig build`).
+#   3. Build on the fly if Zig is available.
+set -eu
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+
+os=$(uname -s)
+arch=$(uname -m)
+case "$os" in
+  Linux) os=linux ;;
+  Darwin) os=macos ;;
+esac
+case "$arch" in
+  x86_64 | amd64) arch=x86_64 ;;
+  arm64 | aarch64) arch=aarch64 ;;
+esac
+
+prebuilt="$here/bin/hunk-herdr-$os-$arch"
+built="$here/zig-out/bin/hunk-herdr"
+
+if [ -x "$prebuilt" ]; then
+  exec "$prebuilt" "$@"
+fi
+if [ -x "$built" ]; then
+  exec "$built" "$@"
+fi
+if command -v zig >/dev/null 2>&1; then
+  (cd "$here" && zig build -Doptimize=ReleaseSafe) >&2
+  exec "$built" "$@"
+fi
+
+echo "hunk-herdr: no prebuilt binary for $os-$arch and zig is not installed." >&2
+echo "Install with '--ref dist' for a prebuilt binary, or install Zig 0.16 and run 'zig build'." >&2
+exit 1
