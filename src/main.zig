@@ -250,7 +250,7 @@ fn openTarget(app: App, ctx: std.json.Value, mode: []const u8, target: []const u
         try runHerdrJson(
             app,
             herdr,
-            &.{ "pane", "split", c.pane_id orelse fatal("missing focused Herdr pane id", .{}), "--direction", "right", "--cwd", c.cwd, "--focus" },
+            &.{ "pane", "split", c.pane_id orelse fatal("missing focused Herdr pane id", .{}), "--direction", "down", "--cwd", c.cwd, "--focus" },
             &.{ "result", "pane", "pane_id" },
         );
     runHerdr(app, herdr, &.{ "pane", "rename", hunk_pane, "hunk" });
